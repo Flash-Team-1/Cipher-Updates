@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cipher — Flash Team</title>
+<meta name="description" content="Cipher by Flash Team">
+<style>
+body{font-family:system-ui,sans-serif;background:#0b1220;color:#e8eef7;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;text-align:center;padding:24px;box-sizing:border-box}
+.card{max-width:420px}
+.bolt{font-size:64px}
+h1{margin:8px 0}
+p{color:#a9b8cc;line-height:1.8}
+a.btn{display:inline-block;background:#2f7cf6;color:#fff;padding:14px 28px;border-radius:14px;text-decoration:none;font-weight:700;margin-top:12px}
+.en{direction:ltr;color:#7d8ea6;font-size:14px}
+</style>
+</head>
+<body>
+<div class="card">
+<div class="bolt">⚡</div>
+<h1>Cipher</h1>
+<p id="msg">جارٍ فتح الرابط في تطبيق Cipher… إذا لم يُفتح التطبيق تلقائيًا، اضغط الزر التالي.</p>
+<a class="btn" id="open" href="cipher://">فتح Cipher</a>
+<p class="en">Opening this link in the Cipher app… If it does not open automatically, tap the button above. Cipher by Flash Team.</p>
+</div>
+<script>
+(function(){
+  var p = location.pathname.replace(/^\/+|\/+$/g,'');
+  var target = 'cipher://' + (p ? p : '') + location.search + location.hash;
+  document.getElementById('open').href = target;
+  if (p) { location.href = target; }
+  else { document.getElementById('msg').textContent = 'Cipher — تطبيق المراسلة من Flash Team. افتح أي رابط دعوة أو مستخدم أو قناة وسيُفتح هنا ثم ينتقل إلى التطبيق.'; }
+})();
+</script>
+</body>
+</html>
