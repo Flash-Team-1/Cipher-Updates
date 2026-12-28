@@ -1,35 +1,101 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cipher — Flash Team</title>
-<meta name="description" content="Cipher by Flash Team">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flash X</title>
+<meta name="description" content="افتح هذا الرابط في تطبيق Flash X من Flash Team. Open this link in the Flash X app by Flash Team.">
+<meta name="theme-color" content="#0b2c52">
+<meta property="og:site_name" content="Flash X">
+<meta property="og:title" content="Flash X">
+<meta property="og:description" content="افتح هذا الرابط في تطبيق Flash X.">
+<meta property="og:type" content="website">
 <style>
-body{font-family:system-ui,sans-serif;background:#0b1220;color:#e8eef7;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;text-align:center;padding:24px;box-sizing:border-box}
-.card{max-width:420px}
-.bolt{font-size:64px}
-h1{margin:8px 0}
-p{color:#a9b8cc;line-height:1.8}
-a.btn{display:inline-block;background:#2f7cf6;color:#fff;padding:14px 28px;border-radius:14px;text-decoration:none;font-weight:700;margin-top:12px}
-.en{direction:ltr;color:#7d8ea6;font-size:14px}
+:root{--bg:#eef3f9;--card:#fff;--text:#132238;--muted:#5d6f86;--line:#dbe5f0;--blue:#1687e8;--cyan:#18c8e8;--violet:#7c5cff}
+@media(prefers-color-scheme:dark){:root{--bg:#06101d;--card:#0c1a2b;--text:#edf5ff;--muted:#a9bad0;--line:#1d3550}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:radial-gradient(800px 420px at 85% -10%,rgba(24,200,232,.22),transparent 62%),radial-gradient(680px 380px at 0 8%,rgba(124,92,255,.18),transparent 60%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.top{display:flex;align-items:center;gap:11px;padding:16px 22px;font-weight:850;font-size:19px}
+.logo{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;color:#fff;font-size:22px;font-weight:900;background:linear-gradient(135deg,var(--cyan),var(--blue) 48%,var(--violet));box-shadow:0 9px 25px rgba(22,135,232,.35)}
+main{flex:1;display:grid;place-items:center;padding:24px 16px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:0 18px 55px rgba(18,48,86,.14);max-width:430px;width:100%;padding:38px 30px 30px;text-align:center}
+.avatar{width:104px;height:104px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:46px;font-weight:800;background:linear-gradient(135deg,var(--cyan),var(--blue) 48%,var(--violet))}
+h1{margin:0 0 6px;font-size:25px;letter-spacing:-.01em;word-break:break-word}
+.handle{color:var(--blue);font-weight:700;direction:ltr;unicode-bidi:embed}
+p{color:var(--muted);line-height:1.8;margin:12px 0 24px}
+.open{display:block;background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff;text-decoration:none;font-weight:800;font-size:17px;padding:15px 20px;border-radius:14px;box-shadow:0 10px 26px rgba(22,135,232,.35)}
+.open:active{transform:scale(.985)}
+.sub{margin-top:16px;font-size:14px;color:var(--muted);line-height:1.8}
+footer{padding:18px;text-align:center;color:var(--muted);font-size:14px}
+footer a{color:var(--blue);text-decoration:none;margin:0 8px}
 </style>
 </head>
 <body>
-<div class="card">
-<div class="bolt">⚡</div>
-<h1>Cipher</h1>
-<p id="msg">جارٍ فتح الرابط في تطبيق Cipher… إذا لم يُفتح التطبيق تلقائيًا، اضغط الزر التالي.</p>
-<a class="btn" id="open" href="cipher://">فتح Cipher</a>
-<p class="en">Opening this link in the Cipher app… If it does not open automatically, tap the button above. Cipher by Flash Team.</p>
-</div>
+<header class="top"><span class="logo">⚡</span><span dir="ltr">Flash X</span></header>
+<main>
+<section class="card">
+<div class="avatar" id="avatar">⚡</div>
+<h1 id="title">Flash X</h1>
+<div class="handle" id="handle"></div>
+<p id="desc">افتح هذا الرابط في تطبيق Flash X من Flash Team.</p>
+<a class="open" id="open" href="flashx://">فتح في Flash X</a>
+<div class="sub" id="sub" dir="ltr">Open in the Flash X app</div>
+</section>
+</main>
+<footer>
+<span dir="ltr">Flash X by Flash Team</span><br>
+<a href="/flashx/privacy/">سياسة الخصوصية</a>·<a href="/flashx/faq/">الأسئلة الشائعة</a>
+</footer>
 <script>
 (function(){
-  var p = location.pathname.replace(/^\/+|\/+$/g,'');
-  var target = 'cipher://' + (p ? p : '') + location.search + location.hash;
-  document.getElementById('open').href = target;
-  if (p) { location.href = target; }
-  else { document.getElementById('msg').textContent = 'Cipher — تطبيق المراسلة من Flash Team. افتح أي رابط دعوة أو مستخدم أو قناة وسيُفتح هنا ثم ينتقل إلى التطبيق.'; }
+"use strict";
+var path=decodeURIComponent(location.pathname).replace(/\/+$/,"")||"/";
+var q=new URLSearchParams(location.search);
+function passthrough(extra){var p=new URLSearchParams(extra||{});q.forEach(function(v,k){if(!p.has(k))p.set(k,v)});var s=p.toString();return s?"?"+s:""}
+var route=null; // {kind, name, deep}
+var m;
+if(path==="/privacy"){location.replace("/privacy.html");return}
+else if(path==="/"||path==="/flashx"){route={kind:"home",deep:"flashx://"}}
+else if(m=path.match(/^\/\+([A-Za-z0-9_-]{6,})$/)){route={kind:"invite",deep:"flashx://join?invite="+encodeURIComponent(m[1])}}
+else if(m=path.match(/^\/joinchat\/([A-Za-z0-9_-]{6,})$/)){route={kind:"invite",deep:"flashx://join?invite="+encodeURIComponent(m[1])}}
+else if(m=path.match(/^\/(?:s\/)?([A-Za-z][A-Za-z0-9_]{2,})(?:\/(\d+))?$/)){route={kind:m[2]?"post":"user",name:m[1],deep:"flashx://resolve"+passthrough(m[2]?{domain:m[1],post:m[2]}:{domain:m[1]})}}
+else if(m=path.match(/^\/(?:u|group|channel)\/([A-Za-z][A-Za-z0-9_]{2,})$/)){route={kind:"user",name:m[1],deep:"flashx://resolve"+passthrough({domain:m[1]})}}
+else if(m=path.match(/^\/addstickers\/([A-Za-z0-9_]+)$/)){route={kind:"stickers",name:m[1],deep:"flashx://addstickers?set="+encodeURIComponent(m[1])}}
+else if(m=path.match(/^\/addemoji\/([A-Za-z0-9_]+)$/)){route={kind:"emoji",name:m[1],deep:"flashx://addemoji?set="+encodeURIComponent(m[1])}}
+else if(m=path.match(/^\/addtheme\/([A-Za-z0-9_-]+)$/)){route={kind:"theme",name:m[1],deep:"flashx://addtheme?slug="+encodeURIComponent(m[1])}}
+else if(path==="/share"){route={kind:"share",deep:"flashx://msg_url"+passthrough({})}}
+else if(path==="/proxy"){route={kind:"proxy",deep:"flashx://proxy"+passthrough({})}}
+else{route={kind:"home",deep:"flashx://"}}
+var texts={
+ home:{t:"Flash X",d:"تطبيق المراسلة من Flash Team. افتح التطبيق للمتابعة.",s:"Flash X messenger by Flash Team"},
+ user:{t:"@"+route.name,d:"يمكنك مراسلة هذا الحساب أو عرض قناته أو مجموعته مباشرة في Flash X.",s:"View and message @"+route.name+" in Flash X"},
+ post:{t:"@"+route.name,d:"عرض هذا المنشور في Flash X.",s:"View this post in Flash X"},
+ invite:{t:"دعوة للانضمام",d:"تمت دعوتك للانضمام إلى مجموعة أو قناة في Flash X.",s:"You are invited to join in Flash X"},
+ stickers:{t:"حزمة ملصقات",d:"إضافة حزمة الملصقات هذه في Flash X.",s:"Add this sticker pack in Flash X"},
+ emoji:{t:"حزمة رموز تعبيرية",d:"إضافة حزمة الرموز التعبيرية هذه في Flash X.",s:"Add this emoji pack in Flash X"},
+ theme:{t:"سمة",d:"تطبيق هذه السمة في Flash X.",s:"Apply this theme in Flash X"},
+ share:{t:"مشاركة",d:"مشاركة هذا الرابط في Flash X.",s:"Share this link in Flash X"},
+ proxy:{t:"وكيل",d:"إضافة هذا الوكيل في Flash X.",s:"Add this proxy in Flash X"}
+};
+var tx=texts[route.kind];
+document.title=tx.t+" — Flash X";
+document.getElementById("title").textContent=tx.t;
+document.getElementById("desc").textContent=tx.d;
+document.getElementById("sub").textContent=tx.s;
+if(route.name){
+ document.getElementById("handle").textContent="@"+route.name;
+ var av=document.getElementById("avatar");
+ av.textContent=route.name.charAt(0).toUpperCase();
+ var hues=[[24,200,232],[22,135,232],[124,92,255],[232,182,76],[32,190,140],[235,90,140]];
+ var h=0;for(var i=0;i<route.name.length;i++)h=(h*31+route.name.charCodeAt(i))>>>0;
+ var c1=hues[h%hues.length],c2=hues[(h>>3)%hues.length];
+ av.style.background="linear-gradient(135deg,rgb("+c1+"),rgb("+c2+"))";
+}
+var btn=document.getElementById("open");
+var isAndroid=/Android/i.test(navigator.userAgent);
+if(isAndroid&&route.deep.indexOf("flashx://")===0){
+ var rest=route.deep.slice("flashx://".length);
+ btn.href="intent://"+rest+"#Intent;scheme=flashx;package=org.flash.messenger;S.browser_fallback_url="+encodeURIComponent(location.href)+";end";
+}else{btn.href=route.deep}
 })();
 </script>
 </body>
