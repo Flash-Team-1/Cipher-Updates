@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<script>
+/* CodeFlash team invite routing: /codeflash/team/invite/{token} -> invite page.
+   Only this pattern is intercepted; all other paths keep Flash X routing. */
+(function(){var m=window.location.pathname.match(/^\/codeflash\/team\/invite\/([^/]+)\/?$/);
+if(m){window.location.replace("/codeflash/team/invite/?token="+m[1]+(window.location.hash||""));}})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Flash X</title>
