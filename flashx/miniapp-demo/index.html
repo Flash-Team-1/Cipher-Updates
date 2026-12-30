@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مثال التطبيق المصغّر — Flash X</title>
+<meta name="description" content="تطبيق مصغّر تجريبي رسمي من Flash X: المستخدم، والمظهر، والاهتزاز، ودفع تجريبي موثّق من الخادم.">
+<!--
+  Flash X official example mini app (static page, no build step).
+  Published at flash.deltadev.me/flashx/miniapp-demo/
+  (index.html + style.css + app.js + config.js); source of truth is
+  miniapp-demo/ in the Flash-X repo.
+
+  Bridge: the original BotWebViewContainer injects only
+  TelegramWebviewProxy; pages load the standard Telegram WebApp JS
+  library, which builds window.Telegram.WebApp from the
+  tgWebAppData fragment the server signed at launch.
+-->
+<link rel="stylesheet" href="style.css">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="config.js"></script>
+</head>
+<body>
+<header class="hero">
+  <div class="avatar" id="avatar"><span id="avatarInitial">؟</span></div>
+  <h1 id="userName">جارٍ التحميل…</h1>
+  <p class="muted" id="userMeta"></p>
+  <p class="badge" id="verifyBadge">لم يتم التحقق من الخادم بعد</p>
+</header>
+
+<main>
+  <section class="card" id="bridgeCard">
+    <h2>حالة الاتصال بالتطبيق</h2>
+    <dl class="rows" id="bridgeRows"></dl>
+    <p class="muted small" id="bridgeNote"></p>
+  </section>
+
+  <section class="card">
+    <h2>التحقق من الهوية من الخادم</h2>
+    <p>تُرسل بيانات <code>initData</code> الموقّعة إلى الخادم للتحقق من توقيعها قبل الوثوق بأي معلومة عن المستخدم. ما يظهر في الأعلى قبل التحقق مأخوذ من <code>initDataUnsafe</code> وهو للعرض فقط.</p>
+    <button class="btn primary" id="verifyBtn" type="button">تحقّق من هويتي الآن</button>
+    <p class="result" id="verifyResult" role="status"></p>
+  </section>
+
+  <section class="card">
+    <h2>المظهر والألوان</h2>
+    <p>تتغيّر ألوان هذه الصفحة تلقائيًا مع مظهر Flash X عبر <code>themeParams</code>. بدّل مظهر التطبيق ثم عد إلى هنا لترى الفرق.</p>
+    <div class="swatches" id="swatches"></div>
+  </section>
+
+  <section class="card">
+    <h2>تجربة الاهتزاز</h2>
+    <p>كل زرّ يطلب اهتزازًا مختلفًا عبر <code>HapticFeedback</code>.</p>
+    <div class="grid">
+      <button class="btn" type="button" data-haptic="impact:light">لمسة خفيفة</button>
+      <button class="btn" type="button" data-haptic="impact:medium">لمسة متوسطة</button>
+      <button class="btn" type="button" data-haptic="impact:heavy">لمسة قوية</button>
+      <button class="btn" type="button" data-haptic="notification:success">نجاح</button>
+      <button class="btn" type="button" data-haptic="notification:warning">تنبيه</button>
+      <button class="btn" type="button" data-haptic="notification:error">خطأ</button>
+      <button class="btn wide" type="button" data-haptic="selection">تغيّر الاختيار</button>
+    </div>
+    <p class="result" id="hapticResult" role="status"></p>
+  </section>
+
+  <section class="card">
+    <h2>الزر الرئيسي في الأسفل</h2>
+    <p>يتحكّم هذا القسم في زرّ <code>MainButton</code> الأصلي الذي يظهر أسفل الشاشة داخل التطبيق.</p>
+    <div class="grid">
+      <button class="btn" type="button" id="mainShowBtn">إظهار الزر الرئيسي</button>
+      <button class="btn" type="button" id="mainHideBtn">إخفاء الزر الرئيسي</button>
+    </div>
+    <p class="result" id="mainResult" role="status"></p>
+  </section>
+
+  <section class="card test-pay">
+    <h2>دفع تجريبي — لا يُخصم أي رصيد حقيقي</h2>
+    <p class="warn">هذا دفع <strong>تجريبي فقط</strong> للتوضيح. يتحقق الخادم من هويتك ومن رصيدك قراءةً فقط، ثم يُصدر إيصالًا تجريبيًا. لن يتغيّر رصيد النجوم أو GRAM الحقيقي أبدًا بسبب هذا الزر.</p>
+    <dl class="rows" id="balanceRows">
+      <div><dt>رصيد النجوم</dt><dd>يظهر بعد التحقق من الخادم</dd></div>
+      <div><dt>رصيد GRAM</dt><dd>يظهر بعد التحقق من الخادم</dd></div>
+    </dl>
+    <div class="grid">
+      <button class="btn primary" type="button" id="payStarsBtn">دفع تجريبي: نجمة واحدة</button>
+      <button class="btn primary" type="button" id="payGramBtn">دفع تجريبي: 0.01 GRAM</button>
+    </div>
+    <p class="result" id="payResult" role="status"></p>
+  </section>
+
+  <section class="card">
+    <h2>التصغير والاستعادة</h2>
+    <p>صغّر هذا التطبيق المصغّر من عناصر تحكّم النافذة في الأعلى، ثم تنقّل في Flash X، ثم استعده من الشريط المصغّر. اكتب ملاحظة أو زِد العدّاد هنا أولًا، وستجدهما كما تركتهما عند الاستعادة.</p>
+    <label class="field">ملاحظة تجريبية
+      <input id="noteInput" type="text" placeholder="اكتب شيئًا هنا ثم صغّر التطبيق…">
+    </label>
+    <div class="counter">
+      <button class="btn" type="button" id="counterBtn">زد العدّاد</button>
+      <output id="counterOut">0</output>
+    </div>
+    <p class="muted small" id="restoreNote"></p>
+  </section>
+
+  <section class="card">
+    <h2>إرسال بيانات إلى البوت والإغلاق</h2>
+    <p>زرّ الإرسال يبعث بيانات صغيرة إلى البوت عبر <code>sendData</code> فيصل البوتَ تحديثٌ من نوع <code>web_app_data</code>. وزرّ الإغلاق يغلق التطبيق المصغّر عبر <code>close</code>.</p>
+    <div class="grid">
+      <button class="btn" type="button" id="sendDataBtn">أرسل بيانات تجريبية إلى البوت</button>
+      <button class="btn" type="button" id="expandBtn">توسيع النافذة</button>
+      <button class="btn danger wide" type="button" id="closeBtn">إغلاق التطبيق المصغّر</button>
+    </div>
+    <p class="result" id="miscResult" role="status"></p>
+  </section>
+
+  <footer class="muted small">مثال رسمي من Flash X — Flash Team. لا تُدخل كلمة مرورك أو رمز التحقق في أي تطبيق مصغّر أبدًا.</footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
