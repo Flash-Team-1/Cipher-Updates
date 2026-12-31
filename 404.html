@@ -51,9 +51,174 @@ footer a{color:var(--blue);text-decoration:none;margin:0 8px}
 <span dir="ltr">Flash X by Flash Team</span><br>
 <a href="/flashx/privacy/">سياسة الخصوصية</a>·<a href="/flashx/faq/">الأسئلة الشائعة</a>
 </footer>
+<style>
+.fxm{--bg:#f4f6f9;--card:#fff;--text:#151a21;--muted:#707579;--line:#e6e9ee;--blue:#1687e8;--cyan:#18c8e8;--violet:#7c5cff}
+@media(prefers-color-scheme:dark){.fxm{--bg:#0e1621;--card:#17212b;--text:#f5f5f5;--muted:#8b98a5;--line:#242f3d}}
+body.fxm{display:block;background:var(--bg);color:var(--text)}
+.fxm .bar{display:flex;align-items:center;gap:26px;max-width:1060px;margin:0 auto;padding:14px 20px}
+.fxm .brand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:19px;color:var(--text);text-decoration:none}
+.fxm nav{display:flex;gap:22px;flex:1}
+.fxm nav a{color:var(--muted);text-decoration:none;font-weight:650;font-size:15px}
+.fxm nav a.on{color:var(--blue)}
+.fxm .openapp{background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff;text-decoration:none;font-weight:750;padding:9px 16px;border-radius:10px;font-size:14px}
+.fxm .wrap{max-width:1060px;margin:0 auto;padding:26px 20px 70px}
+.fxm h1{font-size:34px;margin:14px 0 6px;letter-spacing:-.02em}
+.fxm .sub{color:var(--muted);margin:0 0 22px;line-height:1.7}
+.fxm .search{width:100%;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);font-size:16px;outline:none}
+.fxm .search:focus{border-color:var(--blue)}
+.fxm table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:18px}
+.fxm th{text-align:left;color:var(--muted);font-size:13px;font-weight:650;padding:14px 18px;border-bottom:1px solid var(--line)}
+.fxm td{padding:15px 18px;border-bottom:1px solid var(--line);font-size:16px}
+.fxm tr:last-child td{border-bottom:0}
+.fxm tr.row{cursor:pointer}.fxm tr.row:hover td{background:rgba(22,135,232,.05)}
+.fxm .item{font-weight:750;direction:ltr;unicode-bidi:embed}
+.fxm .price{font-weight:800;white-space:nowrap}
+.fxm .muted{color:var(--muted)}
+.fxm .badge{display:inline-block;padding:3px 10px;border-radius:20px;background:rgba(22,135,232,.12);color:var(--blue);font-size:13px;font-weight:700}
+.fxm .hero{border-radius:22px;padding:52px 24px;text-align:center;color:#fff;background:linear-gradient(135deg,var(--cyan),var(--blue) 48%,var(--violet));box-shadow:0 18px 45px rgba(22,135,232,.3)}
+.fxm .hero .big{font-size:42px;font-weight:900;letter-spacing:.01em;direction:ltr;word-break:break-word}
+.fxm .hero .kind{opacity:.9;font-weight:650;margin-top:6px}
+.fxm .detail{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-top:20px;overflow:hidden}
+.fxm .detail .r{display:flex;justify-content:space-between;gap:18px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.fxm .detail .r:last-child{border-bottom:0}
+.fxm .detail .k{color:var(--muted)}
+.fxm .detail .v{font-weight:700;text-align:right;direction:ltr;unicode-bidi:embed}
+.fxm .buy{display:block;text-align:center;background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff;text-decoration:none;font-weight:800;font-size:17px;padding:16px;border-radius:14px;margin-top:20px}
+.fxm .note{color:var(--muted);text-align:center;line-height:1.8;margin-top:14px}
+.fxm .empty{padding:44px 20px;text-align:center;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:16px;margin-top:18px}
+.fxm img.gift{width:34px;height:34px;vertical-align:middle;border-radius:9px;margin-right:10px;object-fit:cover}
+@media(max-width:640px){.fxm nav{gap:14px}.fxm h1{font-size:27px}.fxm .hero .big{font-size:30px}.fxm th:nth-child(2),.fxm td:nth-child(2){display:none}}
+</style>
 <script>
 (function(){
 "use strict";
+var path=decodeURIComponent(location.pathname).replace(/\/+$/,"")||"/";
+var m,route=null;
+if(path==="/numbers")route={kind:"numbers"};
+else if(path==="/usernames")route={kind:"usernames"};
+else if(path==="/gifts")route={kind:"gifts"};
+else if(m=path.match(/^\/number\/\+?([0-9 ]+)$/))route={kind:"number",key:m[1].replace(/[^0-9]/g,"")};
+else if(m=path.match(/^\/username\/@?([A-Za-z][A-Za-z0-9_]{2,31})$/))route={kind:"username",key:m[1].toLowerCase()};
+else if(m=path.match(/^\/gift\/([A-Za-z0-9_-]+)$/))route={kind:"gift",key:m[1].toLowerCase()};
+if(!route)return;
+window.__fxMarket=true;
+var API="https://iupoiaczrjmuuiqawziy.supabase.co/rest/v1/rpc/";
+var KEY="sb_publishable_nr1INyH3v42i7nRHU4eyAw_Ou6bCYnA";
+function rpc(fn,args){return fetch(API+fn,{method:"POST",headers:{"apikey":KEY,"Content-Type":"application/json"},body:JSON.stringify(args||{})}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function stars(n){return n?Number(n).toLocaleString("en-US")+" ⭐":"—"}
+function fmtNum(n){n=String(n||"").replace(/[^0-9]/g,"");return n.length===11?"+888 "+n.slice(3,7)+" "+n.slice(7):"+"+n}
+function date(s){if(!s)return"—";try{return new Date(s).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}catch(e){return"—"}}
+var titles={numbers:["Anonymous Numbers","الأرقام المجهولة ‎+888 القابلة للاقتناء على Flash X — اشترِ برقمك واعرضه في ملفك الشخصي بدل رقمك الحقيقي."],
+usernames:["Usernames","أسماء المستخدمين المميزة القابلة للاقتناء على Flash X."],
+gifts:["Gifts","الهدايا القابلة للاقتناء المعروضة للبيع في سوق هدايا Flash X."]};
+function shell(inner){
+ document.documentElement.lang="en";document.documentElement.dir="ltr";
+ document.body.className="fxm";
+ var nav=[["numbers","/numbers","Numbers"],["usernames","/usernames","Usernames"],["gifts","/gifts","Gifts"]].map(function(x){
+  var on=(route.kind===x[0]||route.kind===x[0].slice(0,-1))?" class=\"on\"":"";
+  return "<a"+on+" href=\""+x[1]+"\">"+x[2]+"</a>"}).join("");
+ document.body.innerHTML="<header class=\"bar\"><a class=\"brand\" href=\"/numbers\"><span class=\"logo\">⚡</span>Flash X</a><nav>"+nav+"</nav><a class=\"openapp\" href=\"flashx://\">Open App</a></header><main class=\"wrap\">"+inner+"</main><footer><span dir=\"ltr\">Flash X by Flash Team</span><br><a href=\"/flashx/privacy/\">Privacy</a>·<a href=\"/flashx/faq/\">FAQ</a></footer>";
+}
+function listPage(){
+ var t=titles[route.kind];document.title=t[0]+" — Flash X";
+ shell("<h1>"+t[0]+"</h1><p class=\"sub\">"+t[1]+"</p><input class=\"search\" id=\"q\" placeholder=\"Search… ابحث\">"
+  +"<div id=\"out\"><div class=\"empty\">Loading… جارٍ التحميل</div></div>");
+ var out=document.getElementById("out"),q=document.getElementById("q"),timer=null;
+ function load(){
+  var query=q.value.trim();
+  var fn=route.kind==="numbers"?"flash_numbers_browse":route.kind==="usernames"?"flash_public_usernames":"flash_public_gifts";
+  var args={p_limit:100,p_offset:0};if(query)args.p_query=query;
+  rpc(fn,args).then(function(rows){
+   if(!Array.isArray(rows)||!rows.length){out.innerHTML="<div class=\"empty\">Nothing here yet — لا يوجد شيء متاح بعد</div>";return}
+   var head=route.kind==="numbers"?"<th>Number</th><th>Status</th><th>Price</th>"
+     :route.kind==="usernames"?"<th>Username</th><th>Status</th><th>Price</th>"
+     :"<th>Gift</th><th>Owner</th><th>Price</th>";
+   var body=rows.map(function(r){
+    if(route.kind==="numbers"){
+     var price=r.resale_stars||r.price_stars;
+     var st=r.status==="owned"?(r.resale_stars?"For sale":"Owned"):"Available";
+     return "<tr class=\"row\" data-href=\"/number/+"+esc(r.number)+"\"><td class=\"item\">"+esc(fmtNum(r.number))+"</td><td><span class=\"badge\">"+st+"</span></td><td class=\"price\">"+stars(price)+"</td></tr>";
+    }
+    if(route.kind==="usernames"){
+     var p=r.listing_price_stars||r.auction_bid_stars||r.auction_min_bid_stars||r.price_stars;
+     var st2=r.auction_ends_at?"Auction":r.listing_price_stars?"For sale":r.status==="owned"?"Owned":"Available";
+     return "<tr class=\"row\" data-href=\"/username/@"+esc(r.username)+"\"><td class=\"item\">@"+esc(r.username)+"</td><td><span class=\"badge\">"+st2+"</span></td><td class=\"price\">"+stars(p)+"</td></tr>";
+    }
+    return "<tr class=\"row\" data-href=\"/gift/"+esc(r.slug)+"-"+esc(r.serial_number)+"\"><td class=\"item\">"
+     +(r.preview_url?"<img class=\"gift\" src=\""+esc(r.preview_url)+"\" alt=\"\">":"")
+     +esc(r.name)+" #"+esc(r.serial_number)+"</td><td class=\"muted\">"+esc(r.owner_name||"")+"</td><td class=\"price\">"+stars(r.price_stars)+"</td></tr>";
+   }).join("");
+   out.innerHTML="<table><tr>"+head+"</tr>"+body+"</table>";
+   Array.prototype.forEach.call(out.querySelectorAll("tr.row"),function(tr){
+    tr.addEventListener("click",function(){location.href=tr.getAttribute("data-href")})});
+  }).catch(function(){out.innerHTML="<div class=\"empty\">Could not load — تعذّر التحميل، حاول مجددًا</div>"});
+ }
+ q.addEventListener("input",function(){clearTimeout(timer);timer=setTimeout(load,350)});
+ load();
+}
+function detailPage(){
+ shell("<div class=\"empty\">Loading… جارٍ التحميل</div>");
+ var done=function(html){shell(html)};
+ var fail=function(){done("<div class=\"empty\">Not found — غير موجود</div>")};
+ if(route.kind==="number"){
+  rpc("flash_number_info",{p_number:route.key}).then(function(r){
+   if(!r)return fail();
+   document.title=fmtNum(r.number)+" — Flash X";
+   var price=r.resale_stars||r.price_stars;
+   var st=r.status==="owned"?(r.resale_stars?"For sale":"Owned by "+(r.owner_name||"a Flash X user")):r.status==="reserved"?"Reserved":"Available";
+   done("<div class=\"hero\"><div class=\"big\">"+esc(fmtNum(r.number))+"</div><div class=\"kind\">Anonymous Number · رقم مجهول</div></div>"
+    +"<div class=\"detail\">"
+    +"<div class=\"r\"><span class=\"k\">Status · الحالة</span><span class=\"v\">"+esc(st)+"</span></div>"
+    +(r.owner_username?"<div class=\"r\"><span class=\"k\">Owner · المالك</span><span class=\"v\">@"+esc(r.owner_username)+"</span></div>":"")
+    +"<div class=\"r\"><span class=\"k\">Price · السعر</span><span class=\"v\">"+stars(price)+"</span></div>"
+    +"<div class=\"r\"><span class=\"k\">Listed · أُدرج</span><span class=\"v\">"+date(r.created_at)+"</span></div>"
+    +"</div>"
+    +(r.purchasable?"<a class=\"buy\" href=\"flashx://\">Buy in Flash X · الشراء في التطبيق</a><p class=\"note\">افتح Flash X ← الإعدادات ← سوق الهدايا ← الأرقام المجهولة، واشترِ بالنجوم. بعد الشراء يمكنك عرضه في ملفك الشخصي بدل رقمك الحقيقي.</p>"
+      :"<p class=\"note\">هذا الرقم غير متاح للشراء حاليًا.</p>"));
+  }).catch(fail);
+ }else if(route.kind==="username"){
+  rpc("collectible_username_info",{p_username:route.key}).then(function(r){
+   if(!r)return fail();
+   document.title="@"+r.username+" — Flash X";
+   var auction=r.auction;
+   var price=auction?(auction.current_bid_stars||auction.min_bid_stars):r.price_stars;
+   var st=auction?"Auction":r.status==="owned"?"Owned by "+(r.owner_name||"a Flash X user"):"Available";
+   done("<div class=\"hero\"><div class=\"big\">@"+esc(r.username)+"</div><div class=\"kind\">Collectible Username · اسم مستخدم مميز</div></div>"
+    +"<div class=\"detail\">"
+    +"<div class=\"r\"><span class=\"k\">Status · الحالة</span><span class=\"v\">"+esc(st)+"</span></div>"
+    +(r.owner_username?"<div class=\"r\"><span class=\"k\">Owner · المالك</span><span class=\"v\">@"+esc(r.owner_username)+"</span></div>":"")
+    +"<div class=\"r\"><span class=\"k\">"+(auction?"Current bid":"Price")+" · السعر</span><span class=\"v\">"+stars(price)+"</span></div>"
+    +(auction&&auction.ends_at?"<div class=\"r\"><span class=\"k\">Auction ends</span><span class=\"v\">"+date(auction.ends_at)+"</span></div>":"")
+    +"</div>"
+    +"<a class=\"buy\" href=\"flashx://resolve?domain="+encodeURIComponent(r.username)+"\">Open in Flash X · فتح في التطبيق</a>");
+  }).catch(fail);
+ }else{
+  rpc("flash_public_gift",{p_slug:route.key}).then(function(r){
+   if(!r)return fail();
+   document.title=r.name+" #"+r.serial_number+" — Flash X";
+   done("<div class=\"hero\">"
+    +(r.preview_url?"<img src=\""+esc(r.preview_url)+"\" alt=\"\" style=\"width:120px;height:120px;border-radius:24px;object-fit:cover;margin-bottom:14px\">":"")
+    +"<div class=\"big\">"+esc(r.name)+" #"+esc(r.serial_number)+"</div><div class=\"kind\">Collectible Gift · هدية قابلة للاقتناء</div></div>"
+    +"<div class=\"detail\">"
+    +"<div class=\"r\"><span class=\"k\">Status · الحالة</span><span class=\"v\">"+(r.price_stars?"For sale":"Owned")+"</span></div>"
+    +(r.owner_username?"<div class=\"r\"><span class=\"k\">Owner · المالك</span><span class=\"v\">@"+esc(r.owner_username)+"</span></div>":"")
+    +"<div class=\"r\"><span class=\"k\">Price · السعر</span><span class=\"v\">"+stars(r.price_stars)+"</span></div>"
+    +(r.supply_total?"<div class=\"r\"><span class=\"k\">Supply</span><span class=\"v\">"+esc(r.supply_total)+"</span></div>":"")
+    +"</div>"
+    +"<a class=\"buy\" href=\"flashx://\">Open in Flash X · فتح في التطبيق</a>"
+    +(r.price_stars?"<p class=\"note\">افتح Flash X ← الإعدادات ← سوق الهدايا لشراء هذه الهدية بالنجوم.</p>":""));
+  }).catch(fail);
+ }
+}
+if(route.kind==="numbers"||route.kind==="usernames"||route.kind==="gifts")listPage();else detailPage();
+})();
+</script>
+
+<script>
+(function(){
+"use strict";
+if(window.__fxMarket)return;
 var path=decodeURIComponent(location.pathname).replace(/\/+$/,"")||"/";
 var q=new URLSearchParams(location.search);
 function passthrough(extra){var p=new URLSearchParams(extra||{});q.forEach(function(v,k){if(!p.has(k))p.set(k,v)});var s=p.toString();return s?"?"+s:""}
